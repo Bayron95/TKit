@@ -212,7 +212,3 @@ Próximamente:
 - Gestión de configuraciones
 
 ---
-
-# Licencia
-
-MIT License
