@@ -1,4 +1,4 @@
-# MX Network Toolkit
+#  T-kit
 
 Suite de administración, diagnóstico de redes y laboratorio para GNU/Linux desarrollada en Bash.
 
@@ -6,7 +6,7 @@ Suite de administración, diagnóstico de redes y laboratorio para GNU/Linux des
 
 ## Descripción
 
-MX Network Toolkit es una aplicación modular diseñada para facilitar tareas de administración de sistemas, diagnóstico de redes, recopilación de información del sistema y aprendizaje de herramientas de laboratorio.
+T-kit es una aplicación modular diseñada para facilitar tareas de administración de sistemas, diagnóstico de redes, recopilación de información del sistema y aprendizaje de herramientas de laboratorio.
 
 El proyecto está orientado a distribuciones basadas en Debian, especialmente:
 
@@ -36,9 +36,9 @@ El proyecto está orientado a distribuciones basadas en Debian, especialmente:
 # Estructura
 
 ```
-mx-network-toolkit/
+T-kit/
 │
-├── mx-toolkit.sh
+├── Tool-kit.sh
 ├── config.sh
 ├── functions.sh
 │
@@ -178,11 +178,11 @@ logs/install.log
 ```bash
 git clone <repositorio>
 
-cd mx-network-toolkit
+cd T-kit
 
-chmod +x mx-toolkit.sh
+chmod +x Tool-kit.sh
 
-./mx-toolkit.sh
+./Tool-kit.sh
 ```
 
 ---
@@ -212,3 +212,4 @@ Próximamente:
 - Gestión de configuraciones
 
 ---
+
