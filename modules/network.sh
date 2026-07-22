@@ -11,12 +11,13 @@ do
     echo "========== REDES =========="
     echo
     echo "1) Instalar herramientas"
-    echo "2) Mostrar interfaces"
-    echo "3) Mostrar IP"
-    echo "4) Probar Internet"
-    echo "5) Escanear red local"
-    echo "6) Capturar tráfico"
-    echo "7) Diagnóstico DNS"
+    echo "2) Scanner redes WIFI e información"
+    echo "3) Mostrar interfaces"
+    echo "4) Mostrar IP"
+    echo "5) Probar Internet"
+    echo "6) Escanear red local"
+    echo "7) Capturar tráfico"
+    echo "8) Diagnóstico DNS"
     echo
     echo "0) Volver"
 
@@ -25,6 +26,7 @@ do
     case $option in
 
         1) install_network_tools ;;
+        2) scan_wifi_host ;;
         2) show_interfaces ;;
         3) show_ip ;;
         4) test_connection ;;
@@ -190,3 +192,200 @@ test_connection() {
     
 }
 
+scan_wifi_host() {
+
+    clear_screen
+    show_banner
+
+    read -rp "Interfaz Wi-Fi: " IFACE
+
+    show_info "Escaneando redes cercanas..."
+    echo
+
+    print_wifi_header
+
+    sudo iw dev "$IFACE" scan | parse_iw_scan
+
+    echo
+    show_success "Escaneo finalizado."
+
+    write_log "Escaneo Wi-Fi realizado."
+
+    pause
+}
+
+print_wifi_header() {
+
+    printf "%-25s %-20s %-7s %-10s %-10s %-12s %-10s\n" \
+        "SSID" \
+        "BSSID" \
+        "CANAL" \
+        "FRECUENCIA" \
+        "SEÑAL" \
+        "SEGURIDAD" \
+        "BANDA"
+
+    printf '%.100s\n' "----------------------------------------------------------------------------------------------------"
+
+}
+
+### Calidad de señal
+signal_quality() {
+
+    local RSSI=$1
+
+    if (( RSSI >= -50 )); then
+
+        echo "Excelente"
+
+    elif (( RSSI >= -60 )); then
+
+        echo "Muy buena"
+
+    elif (( RSSI >= -70 )); then
+
+        echo "Buena"
+
+    elif (( RSSI >= -80 )); then
+
+        echo "Aceptable"
+
+    else
+
+        echo "Débil"
+
+    fi
+
+}
+
+### Ancho de banda
+wifi_band() {
+
+    local FREQ=$1
+
+    if (( FREQ < 3000 )); then
+
+        echo "2.4 GHz"
+
+    elif (( FREQ < 6000 )); then
+
+        echo "5 GHz"
+
+    else
+
+        echo "6 GHz"
+
+    fi
+
+}
+
+### mostrar en una fila 
+print_wifi_row() {
+
+    local SSID="$1"
+    local BSSID="$2"
+    local CHANNEL="$3"
+    local FREQ="$4"
+    local SIGNAL="$5"
+    local SECURITY="$6"
+
+    BAND=$(wifi_band "$FREQ")
+
+    QUALITY=$(signal_quality "$SIGNAL")
+
+    printf "%-24s %-18s %-7s %-8s %-8s %-12s %-10s %-10s\n" \
+        "$SSID" \
+        "$BSSID" \
+        "$CHANNEL" \
+        "$FREQ" \
+        "$BAND" \
+        "${SIGNAL} dBm" \
+        "$QUALITY" \
+        "$SECURITY"
+
+}
+
+parse_iw_scan() {
+
+awk '
+
+/^BSS / {
+
+    if (ssid != "") {
+
+        print ssid "|" bssid "|" channel "|" freq "|" signal "|" security
+
+    }
+
+    ssid=""
+    channel=""
+    freq=""
+    signal=""
+    security="Abierta"
+
+    bssid=$2
+
+}
+
+/SSID:/ {
+
+    sub(/^[ \t]*SSID: /,"")
+
+    ssid=$0
+
+}
+
+/freq:/ {
+
+    freq=$2
+
+}
+
+/signal:/ {
+
+    signal=int($2)
+
+}
+
+/DS Parameter set: channel/ {
+
+    channel=$NF
+
+}
+
+/RSN:/ {
+
+    security="WPA2/WPA3"
+
+}
+
+/WPA:/ {
+
+    security="WPA"
+
+}
+
+END{
+
+    if (ssid != "")
+
+        print ssid "|" bssid "|" channel "|" freq "|" signal "|" security
+
+}
+
+' |
+
+while IFS="|" read -r SSID BSSID CHANNEL FREQ SIGNAL SECURITY
+do
+
+    print_wifi_row \
+        "$SSID" \
+        "$BSSID" \
+        "$CHANNEL" \
+        "$FREQ" \
+        "$SIGNAL" \
+        "$SECURITY"
+
+done
+
+}
